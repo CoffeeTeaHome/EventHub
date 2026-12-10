@@ -1,0 +1,58 @@
+@base = http://localhost:3000/api/v1
+@organizerToken = paste-organizer-jwt-here
+@participantToken = paste-participant-jwt-here
+@eventId = paste-event-object-id-here
+@registrationId = paste-registration-object-id-here
+
+### Публичный каталог
+GET {{base}}/events?page=1&limit=20
+
+### Вход организатора
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "organizer@eventhub.local",
+  "password": "EventHubDemo!2026"
+}
+
+### Создание черновика (нужен organizerToken и categoryId)
+POST {{base}}/events
+Authorization: Bearer {{organizerToken}}
+Content-Type: application/json
+
+{
+  "categoryId": "paste-category-object-id-here",
+  "title": "Открытая лаборатория",
+  "description": "Практическая встреча студентов и преподавателей.",
+  "startsAt": "2026-12-15T10:00:00+05:00",
+  "endsAt": "2026-12-15T12:00:00+05:00",
+  "capacity": 1
+}
+
+### Публикация
+POST {{base}}/events/{{eventId}}/publish
+Authorization: Bearer {{organizerToken}}
+
+### Успешная регистрация (201, CONFIRMED или WAITLISTED)
+POST {{base}}/events/{{eventId}}/register
+Authorization: Bearer {{participantToken}}
+
+### Ошибка: повторная активная регистрация (ожидается 409 CONFLICT)
+POST {{base}}/events/{{eventId}}/register
+Authorization: Bearer {{participantToken}}
+
+### Мои регистрации
+GET {{base}}/registrations/mine
+Authorization: Bearer {{participantToken}}
+
+### Отмена собственной регистрации
+POST {{base}}/registrations/{{registrationId}}/cancel
+Authorization: Bearer {{participantToken}}
+
+### Список участников и очереди (организатор своего мероприятия)
+GET {{base}}/events/{{eventId}}/registrations
+Authorization: Bearer {{organizerToken}}
+
+### OpenAPI UI
+GET http://localhost:3000/api/docs
