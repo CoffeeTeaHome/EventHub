@@ -1,0 +1,40 @@
+{
+  "name": "eventhub-ready",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "api",
+    "web",
+    "report-service"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev": "concurrently -k -n API,WEB,REPORT -c blue,green,magenta \"npm run start:dev -w api\" \"npm run dev -w web\" \"npm run dev -w report-service\"",
+    "start:prod": "concurrently -k -n API,WEB,REPORT -c blue,green,magenta \"npm run start -w api\" \"npm run start -w web\" \"npm run start -w report-service\"",
+    "build": "npm run build -w api && npm run build -w web && npm run build -w report-service",
+    "test": "npm run test -w api",
+    "seed": "npm run seed -w api",
+    "test:integration": "npm run test:e2e -w api",
+    "prisma:generate": "npm run prisma:generate -w api",
+    "prisma:read": "npm run prisma:read -w api",
+    "explain": "npm run explain -w api",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web && npm run typecheck -w report-service",
+    "lint": "eslint \"api/src/**/*.ts\" \"api/test/**/*.ts\" \"web/src/**/*.tsx\" \"report-service/src/**/*.ts\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "eslint": "^10.15.0",
+    "typescript-eslint": "^8.73.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "allowScripts": {
+    "@scarf/scarf": false,
+    "@parcel/watcher@2.6.0": true,
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "prisma@6.19.3": true
+  }
+}
